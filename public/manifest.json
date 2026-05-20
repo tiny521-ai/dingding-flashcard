@@ -1,0 +1,13 @@
+{
+  "name": "叮叮单词闪卡",
+  "short_name": "叮叮闪卡",
+  "description": "叮叮书房单词闪卡学习应用",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6ffdd",
+  "theme_color": "#84cc16",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

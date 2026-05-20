@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Teacher {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("teacher")
+  createdAt DateTime @default(now())
+
+  classes Class[]
+}
+
+model Class {
+  id         String   @id @default(cuid())
+  teacherId  String
+  name       String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+
+  teacher   Teacher    @relation(fields: [teacherId], references: [id])
+  wordLists WordList[]
+  students  Student[]
+}
+
+model WordList {
+  version   Int      @default(0)
+  id        String    @id @default(cuid())
+  classId   String
+  name      String
+  createdAt DateTime  @default(now())
+  lockedAt  DateTime?
+
+  class    Class          @relation(fields: [classId], references: [id])
+  words          Word[]
+  studySessions  StudySession[]
+}
+
+model Word {
+  id          String  @id @default(cuid())
+  wordListId  String
+  english     String
+  phoneticIpa String?
+  definition  String?
+  cefrLevel   String?
+  audioUrl    String?
+
+  wordList    WordList      @relation(fields: [wordListId], references: [id])
+  testRecords TestRecord[]
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  name        String
+  classId     String
+  avatarEmoji String   @default("🐱")
+  createdAt   DateTime @default(now())
+
+  class         Class          @relation(fields: [classId], references: [id])
+  studySessions StudySession[]
+  testRecords   TestRecord[]
+  checkins      Checkin[]
+  prizes        Prize[]
+}
+
+model StudySession {
+  id          String   @id @default(cuid())
+  studentId   String
+  wordListId  String
+  mode        String
+  completedAt DateTime @default(now())
+
+  student  Student  @relation(fields: [studentId], references: [id])
+  wordList WordList @relation(fields: [wordListId], references: [id])
+}
+
+model TestRecord {
+  id          String   @id @default(cuid())
+  studentId   String
+  wordId      String
+  correct     Boolean
+  attemptedAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id])
+  word    Word    @relation(fields: [wordId], references: [id])
+}
+
+model Checkin {
+  id               String   @id @default(cuid())
+  studentId        String
+  checkinDate      DateTime @default(now())
+  consecutiveCount Int      @default(0)
+
+  student Student @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, checkinDate])
+}
+
+model Prize {
+  id         String   @id @default(cuid())
+  studentId  String
+  prizeType  String
+  awardedAt  DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id])
+}
+
+model CefrWord {
+  id        String @id @default(cuid())
+  english   String
+  cefrLevel String
+
+  @@index([english])
+}
